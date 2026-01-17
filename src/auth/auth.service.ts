@@ -34,7 +34,14 @@ export class AuthService {
   }
 
   async register(registerDto: RegisterDto) {
-    const existingUser = await this.userService.findByEmail(registerDto.email);
+    let existingUser;
+    try {
+      existingUser = await this.userService.findByEmail(registerDto.email);
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    } catch (err) {
+      /* empty */
+    }
+
     if (existingUser) {
       throw new ConflictException('User with this email already exists');
     }
@@ -49,7 +56,7 @@ export class AuthService {
     return this.login(user);
   }
 
-  async getUser(email: string) {
-    return this.userService.findByEmail(email);
+  async getUser(id: string) {
+    return this.userService.findOne(id);
   }
 }

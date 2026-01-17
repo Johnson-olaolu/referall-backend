@@ -44,8 +44,9 @@ export class UserService {
     const savedUser = await user.save();
 
     // Create wallet for the user
-    await this.walletService.create(savedUser, {});
-    return savedUser;
+    const wallet = await this.walletService.create(savedUser, {});
+    savedUser.wallet = wallet;
+    return savedUser.save();
   }
 
   async findAll() {
@@ -54,7 +55,10 @@ export class UserService {
   }
 
   async findOne(id: string) {
-    const user = await this.userModel.findOne({ _id: id }).exec();
+    const user = await this.userModel
+      .findOne({ _id: id })
+      .populate('wallet')
+      .exec();
     if (!user) {
       throw new NotFoundException('User not found');
     }
@@ -62,7 +66,10 @@ export class UserService {
   }
 
   async findByEmail(email: string) {
-    const user = await this.userModel.findOne({ email }).exec();
+    const user = await this.userModel
+      .findOne({ email })
+      .populate('wallet')
+      .exec();
     if (!user) {
       throw new NotFoundException('User not found');
     }
@@ -70,7 +77,11 @@ export class UserService {
   }
 
   async findUserByReferralCode(referralCode: string) {
-    const user = await this.userModel.findOne({ referralCode }).exec();
+    const user = await this.userModel
+      .findOne({ referralCode })
+      .populate('wallet')
+      .exec();
+    console.log(user);
     if (!user) {
       throw new NotFoundException('User not found');
     }

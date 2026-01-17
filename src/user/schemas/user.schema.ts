@@ -20,7 +20,6 @@ export class User {
   })
   email: string;
 
-  @Exclude()
   @Prop({
     required: true,
   })
@@ -48,7 +47,9 @@ export class User {
   })
   role: USER_ROLES;
 
-  @Prop()
+  @Prop({
+    unique: true,
+  })
   referralCode: string;
 
   @Prop({
@@ -56,13 +57,6 @@ export class User {
     ref: 'Wallet',
   })
   wallet: WalletDocument;
-
-  @Prop({
-    type: Number,
-    default: 0,
-    min: 0,
-  })
-  balance: number;
 
   @Prop({ default: false })
   isDeleted: boolean;
@@ -82,30 +76,22 @@ UserSchema.methods.comparePassword = async function (password) {
 };
 
 UserSchema.pre('save', function () {
-  console.log(this);
   if (!this.isModified('password')) return;
-
-  bcrypt.genSalt(5, (err, salt) => {
-    if (err) throw err;
-    bcrypt.hash(this.password, salt, (err, hash) => {
-      if (err) throw err;
-      this.password = hash;
-    });
-  });
+  const salt = bcrypt.genSaltSync(5);
+  const hash = bcrypt.hashSync(this.password, salt);
+  this.password = hash;
+  console.log(this);
 });
 
-UserSchema.pre('updateOne', async function () {
+UserSchema.pre('updateOne', function () {
   // generate a salt
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-  const doc = await this.model.findOne(this.getQuery());
-  bcrypt.genSalt(5, (err, salt) => {
-    if (err) throw err;
-
-    bcrypt.hash(doc.password, salt, (err, hash) => {
-      if (err) throw err;
-      doc.password = hash;
-    });
-  });
+  const update = this.getUpdate() as { password?: string };
+  if (!update.password) return;
+  const salt = bcrypt.genSaltSync(5);
+  const hash = bcrypt.hashSync(update.password, salt);
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+  this.set({ password: hash });
 });
 
 UserSchema.pre('find', function () {

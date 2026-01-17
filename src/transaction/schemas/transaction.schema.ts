@@ -16,13 +16,13 @@ export class Transaction {
   amount: number;
 
   @Prop()
-  refferalCode: string;
+  referralCode: string;
 
   @Prop({
     type: SchemaTypes.ObjectId,
     ref: 'User',
   })
-  refferedBy: UserDocument;
+  referredBy: UserDocument;
 
   @Prop()
   deletedAt: Date;

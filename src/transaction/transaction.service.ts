@@ -24,11 +24,12 @@ export class TransactionService {
       const user = await this.userService.findUserByReferralCode(
         createTransactionDto.referralCode,
       );
-      const rate = (await this.settingsService.findByKey('refferalRate')).value;
+      console.log(user);
+      const rate = (await this.settingsService.findByKey('referralRate')).value;
       const bonus = transaction.amount * (parseFloat(rate) / 100);
       await this.walletService.credit(user.wallet.id, bonus);
-      transaction.refferalCode = createTransactionDto.referralCode;
-      transaction.refferedBy = user;
+      transaction.referralCode = createTransactionDto.referralCode;
+      transaction.referredBy = user;
     }
     return await transaction.save();
   }
@@ -36,15 +37,18 @@ export class TransactionService {
   async findAll() {
     const transactions = await this.transactionModel
       .find()
-      .populate('refferedBy')
+      .populate('referredBy')
       .exec();
     return transactions;
   }
 
   async findOne(id: string) {
-    const transaction = await this.transactionModel.findOne({
-      _id: id,
-    });
+    const transaction = await this.transactionModel
+      .findOne({
+        _id: id,
+      })
+      .populate('referredBy')
+      .exec();
     if (!transaction) {
       throw new NotFoundException('Transaction not found');
     }

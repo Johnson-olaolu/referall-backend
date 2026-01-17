@@ -1,6 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, Schema as MongooseSchema } from 'mongoose';
-import { User } from 'src/user/schemas/user.schema';
+import { UserDocument } from 'src/user/schemas/user.schema';
 import { CURRENCY } from 'src/utils/constants';
 
 export type WalletDocument = HydratedDocument<Wallet>;
@@ -11,7 +11,7 @@ export class Wallet {
     type: MongooseSchema.Types.ObjectId,
     ref: 'User',
   })
-  user: User;
+  user: UserDocument;
 
   @Prop({
     type: Number,

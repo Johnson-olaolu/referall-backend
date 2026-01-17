@@ -17,7 +17,7 @@ export class WalletService {
     @InjectModel(Wallet.name) private walletModel: Model<WalletDocument>,
   ) {}
 
-  async create(user: UserDocument, createWalletDto: CreateWalletDto) {
+  async create(user: UserDocument, createWalletDto: CreateWalletDto = {}) {
     // Check if wallet already exists for user
     const existingWallet = await this.walletModel
       .findOne({ 'user._id': user._id, deletedAt: null })
@@ -28,7 +28,10 @@ export class WalletService {
     }
 
     const wallet = new this.walletModel({ ...createWalletDto, user: user._id });
-    return wallet.save();
+    const savedWallet = await wallet.save();
+    user.wallet = savedWallet;
+    await user.save();
+    return savedWallet;
   }
 
   async findAll(): Promise<Wallet[]> {
@@ -50,12 +53,12 @@ export class WalletService {
 
   async findByUserId(userId: string) {
     const wallet = await this.walletModel
-      .findOne({ userId, deletedAt: null })
-      .populate('userId')
+      .findOne({ user: { _id: userId }, deletedAt: null })
+      .populate('user')
       .exec();
 
     if (!wallet) {
-      throw new NotFoundException(`Wallet not found for user ${userId}`);
+      throw new NotFoundException(`Wallet not found `);
     }
 
     return wallet;
